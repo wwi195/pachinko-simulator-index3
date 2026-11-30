@@ -271,7 +271,7 @@ function runLtSpin(opts = {}) {
     if (phase === 'first') s.firstHits++; else s.secondHits++;
     game.session.hits++;
     const actual = award(bonus.balls);
-    game.pending = { spins, bonus, total: bonus.balls, uwanose: 0, uwanoseDone: bonus.kind !== 'super_lb' };
+    game.pending = { spins, bonus, total: bonus.balls, uwanose: 0, uwanoseDone: bonus.kind !== 'super_lb', message: '', history: [`3,000個 獲得（ST${spins}回転目）`] };
     if (bonus.kind === 'super_lb') s.superLb++;
     addLog(`ST${spins}回転目（${PHASE_NAMES[phase]}）で当選！ ${bonus.balls.toLocaleString()}個 ＋${actual.toLocaleString()}球`, 'rush');
     setState('lt_hit');
@@ -313,11 +313,35 @@ function handleLtSkip() {
   }
 }
 
+// ---- LAST CHANCE：PUSHを押してから約2秒の煽り → 結果 ----
+// 画面が暗くなり、心臓の鼓動のように脈打つ輪が広がって、ボタンが震える → 白フラッシュで結果へ
+const LAST_CHANCE_HYPE_MS = 2000;
+function handleLastChancePush() {
+  const btn = document.getElementById('last-push');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  const screen = btn.closest('.screen');
+  screen.classList.add('last-hype');
+  const overlay = document.createElement('div');
+  overlay.className = 'last-hype-overlay';
+  overlay.innerHTML = '<span class="beat"></span><span class="beat b2"></span><span class="beat b3"></span><p class="last-hype-text">運命の1/4…</p>';
+  screen.appendChild(overlay);
+  setTimeout(() => {
+    if (game.state !== 'lt_idle') return;
+    const flash = document.createElement('div');
+    flash.className = 'last-hype-flash';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 700);
+    runLtSpin();
+  }, LAST_CHANCE_HYPE_MS);
+}
+
 // ---- 超LIMIT BREAK BONUS：50%ループで1500個ずつ上乗せ ----
 
-function handleUwanose() {
+function handleUwanose(opts = {}) {
   const p = game.pending;
   if (p.uwanoseDone) return;
+  const n = p.uwanose + 1;
   if (rollUwanose()) {
     const before = p.total;
     p.total += UWANOSE_BALLS;
@@ -325,12 +349,31 @@ function handleUwanose() {
     game.ltStats.uwanose++;
     const actual = award(UWANOSE_BALLS);
     addLog(`上乗せ成功！ ＋${UWANOSE_BALLS.toLocaleString()}個（＋${actual.toLocaleString()}球）→ 合計${p.total.toLocaleString()}個`, 'rush');
-    p.upAnim = { from: before, to: p.total };
+    p.message = `<span class="ok">上乗せ${n}回目 成功！</span> <span class="plus">＋1,500個</span>`;
+    p.history.unshift(`上乗せ${n}回目：成功 ＋1,500個（合計${p.total.toLocaleString()}個）`);
+    p.upAnim = opts.silent ? null : { from: before, to: p.total };
   } else {
     p.uwanoseDone = true;
     game.ltStats.maxSuper = Math.max(game.ltStats.maxSuper, p.total);
     addLog(`上乗せ終了 → 超LIMIT BREAK BONUS 合計${p.total.toLocaleString()}個`);
+    p.message = `<span class="ng">上乗せ${n}回目 失敗…</span><br>超LIMIT BREAK BONUS 合計 ${p.total.toLocaleString()}個で終了`;
+    p.history.unshift(`上乗せ${n}回目：失敗 → 終了`);
   }
+  if (opts.silent) return;
+  setState('lt_hit');
+  playUwanoseAnim();
+}
+
+// 「最後まで」：上乗せが止まるまで一気に抽選（最後に成功した分だけ演出）
+function handleUwanoseSkip() {
+  const p = game.pending;
+  let last = null;
+  while (!p.uwanoseDone) {
+    const before = p.total;
+    handleUwanose({ silent: true });
+    if (p.total > before) last = { from: before, to: p.total };
+  }
+  p.upAnim = last;
   setState('lt_hit');
   playUwanoseAnim();
 }
@@ -355,12 +398,13 @@ function playUwanoseAnim() {
   void num.offsetWidth;
   num.classList.add('payout-up');
   const start = performance.now();
-  num.textContent = fmt(anim.from);
+  const textNode = num.firstChild;
+  textNode.nodeValue = fmt(anim.from);
   const tick = (now) => {
     const t = Math.min(1, (now - start) / UWANOSE_ANIM_MS);
     const eased = 1 - Math.pow(1 - t, 3);
     if (!num.isConnected) return;
-    num.textContent = fmt(Math.round(anim.from + (anim.to - anim.from) * eased));
+    textNode.nodeValue = fmt(Math.round(anim.from + (anim.to - anim.from) * eased));
     if (t < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -671,7 +715,16 @@ const P_LT_DISPLAY = `ST${LT_ST}回 トータル継続率 約${pct1(ltContinuePr
 function ltIdleScreen() {
   const no = ltSpinNo(); // これまでに回した回数（0〜130）
   const phase = ltPhase(no + 1);
-  const head = `<p class="chain-label">${game.session.hits}連チャン中</p>
+  // ST残り回数を大きく。少なくなるほど色が濃く・赤く、残り10回からは脈打つ
+  const left = game.stRemaining;
+  const urgency = left <= 1 ? 'last' : left <= 10 ? 'danger' : left <= 30 ? 'warn' : '';
+  const stBig = `<div class="st-left ${urgency}">
+      <span class="st-left-label">ST残り</span>
+      <span class="st-left-num">${left}</span>
+      <span class="st-left-unit">回</span>
+    </div>`;
+  const head = `${stBig}
+    <p class="chain-label">${game.session.hits}連チャン中</p>
     <p class="rush-sub">獲得出玉 <span>${game.session.nominalBalls.toLocaleString()}</span> 個</p>`;
   const foot = `<p class="prob-hint">${P_LT_DISPLAY}</p>
     ${shareTabHtml('lt')}
@@ -682,7 +735,7 @@ function ltIdleScreen() {
       <p class="yodel-label">LAST CHANCE<span class="yodel-sub">（最終1回転）</span></p>
       ${head}
       <p class="rush-phase last">成功でSTリスタート（1/4）</p>
-      <button class="gasha-button last" onclick="handleLtSpin()">PUSH</button>
+      <button class="gasha-button last" id="last-push" onclick="handleLastChancePush()">PUSH</button>
       ${foot}
     </div>`;
   }
@@ -691,7 +744,7 @@ function ltIdleScreen() {
   return `<div class="screen phase-${phase}">
     <p class="yodel-label">${PHASE_NAMES[phase]}<span class="yodel-sub">（${isFirst ? '前半' : '後半'}${isFirst ? LT_FIRST_SPINS : LT_SECOND_SPINS}回）</span></p>
     ${head}
-    <p class="rush-phase ${phase}">${isFirst ? '前半' : '後半'} 残り${phaseLeft}回（${isFirst ? '1/99' : '1/128'}）／ST残り${game.stRemaining}回</p>
+    <p class="rush-phase ${phase}">${isFirst ? '前半' : '後半'} 残り${phaseLeft}回（${isFirst ? '1/99' : '1/128'}）</p>
     <p class="phase-note">${isFirst ? '当たれば50%で超LIMIT BREAK BONUS（3000個＋上乗せループ）' : '当たりは出玉オール3000個'}</p>
     <div class="rush-spin-btns">
       <button class="btn-rush-spin" onclick="handleLtSpin()">1回転</button>
@@ -761,22 +814,26 @@ function bonusBox(label, nominal, cls = 'standard', sub = '') {
   </div>`;
 }
 
-// 超LIMIT BREAK BONUS：合計出玉（上乗せで増える）と上乗せボタン
+// 超LIMIT BREAK BONUS：獣王のチャージ画面と同じ並び
+//   バナー → 上乗せ抽選中/終了 → 上乗せ回数 → 合計出玉（大きく、上乗せで浮き上がって増える）→ 結果メッセージ → ボタン → 履歴
 function superLbHtml(p) {
-  const btn = p.uwanoseDone
-    ? `<p class="uwanose-end">上乗せ終了（上乗せ${p.uwanose}回）</p>
-       <button class="btn-action" onclick="enterLt()">▶ 次へ（ST131回の頭から）</button>`
-    : `<button class="gasha-button small-text" onclick="handleUwanose()">上乗せ<br>チャレンジ</button>
-       <p class="prob-hint">上乗せ 50%ループ（1回 ＋1,500個）</p>`;
-  return `<div class="vibun-box rush-box super-lb">
-      <p class="bonus-label super">超LIMIT BREAK BONUS</p>
-      <div class="payout-area">
-        <span class="payout-num rainbow">${p.total.toLocaleString()}</span><span class="payout-unit">個</span>
-      </div>
-      <p class="bonus-sub">（実質獲得 ${toActualBalls(p.total).toLocaleString()}）</p>
-      ${p.uwanose > 0 ? `<p class="judge-label">3000＋上乗せ${p.uwanose}回</p>` : ''}
+  const status = p.uwanoseDone
+    ? `<p class="uwanose-done">上乗せ終了</p>`
+    : `<p class="uwanose-lottery">上乗せ抽選中</p>`;
+  const btns = p.uwanoseDone
+    ? `<button class="btn-action" onclick="enterLt()">▶ 次へ（ST131回の頭から）</button>`
+    : `<button class="btn-action" onclick="handleUwanose()">▶ 上乗せ抽選</button>
+       <button class="btn-sub" onclick="handleUwanoseSkip()">最後まで</button>`;
+  const message = p.message || '3000個獲得！ ここから50%ループで＋1,500個ずつ上乗せ';
+  return `<div class="super-banner">超LIMIT BREAK BONUS</div>
+    ${status}
+    <div class="charge-meta"><span>上乗せ ${p.uwanose}回</span><span>実質獲得 ${toActualBalls(p.total).toLocaleString()}球</span></div>
+    <div class="payout-area">
+      <p class="payout-num rainbow">${p.total.toLocaleString()}<span class="payout-unit">個</span></p>
     </div>
-    ${btn}`;
+    <div class="charge-event">${message}</div>
+    <div class="charge-btns">${btns}</div>
+    <div class="charge-history">${p.history.map((h) => `<div>${h}</div>`).join('')}</div>`;
 }
 
 function buildScreen(state) {

@@ -829,3 +829,78 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .gasha-button.last, .judge-win.restart, .payout-num.rainbow, .payout-num.rainbow.payout-up, .payout-up-pop { animation: none; }
 }
+
+/* ---- ST残り回数（大きく。減るほど焦る） ---- */
+.st-left { display: flex; align-items: baseline; justify-content: center; gap: 6px; line-height: 1; }
+.st-left-label { font-size: 14px; font-weight: bold; color: #777; }
+.st-left-num { font-size: 64px; font-weight: 900; color: var(--c-ruri); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.st-left-unit { font-size: 18px; font-weight: bold; color: #777; }
+.st-left.warn .st-left-num { color: var(--c-sword-red); }
+.st-left.danger .st-left-num { color: #d32f2f; animation: st-beat 0.8s ease-in-out infinite; }
+.st-left.last .st-left-num { color: #d32f2f; animation: st-beat 0.5s ease-in-out infinite; }
+@keyframes st-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.06); } }
+
+/* ---- 超LIMIT BREAK BONUS（獣王のチャージ表示と同じ並び） ---- */
+.super-banner {
+  width: 100%; max-width: 320px; text-align: center; padding: 9px; border-radius: 6px;
+  font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #fff;
+  background: linear-gradient(90deg, var(--c-ruri), var(--c-sword-red), var(--c-ruri));
+  background-size: 200% 100%; animation: rush-rainbow 3s linear infinite;
+  box-shadow: 0 0 12px rgba(107,79,208,0.45);
+}
+.uwanose-lottery { font-size: 22px; font-weight: 900; color: var(--c-sword-red); letter-spacing: 2px; animation: uwanose-blink 1s ease-in-out infinite; }
+.uwanose-done { font-size: 20px; font-weight: 900; color: #888; letter-spacing: 2px; }
+@keyframes uwanose-blink { 50% { opacity: 0.45; } }
+.charge-meta { display: flex; gap: 14px; justify-content: center; font-size: 13px; color: #777; }
+.payout-area .payout-num { font-size: 56px; }
+.payout-num .payout-unit { font-size: 20px; margin-left: 4px; color: #888; -webkit-text-fill-color: #888; }
+.charge-event {
+  width: 100%; max-width: 320px; min-height: 28px; text-align: center; font-size: 13px; font-weight: bold; line-height: 1.6;
+  padding: 6px; border-radius: 6px; background: var(--c-lavender-bg); border: 1px solid var(--c-mizu); color: var(--c-ruri);
+}
+.charge-event .ok { color: #2e9e5e; }
+.charge-event .ng { color: #d32f2f; }
+.charge-event .plus { color: var(--c-sword-red); }
+.charge-btns { display: flex; gap: 10px; width: 100%; max-width: 320px; }
+.charge-btns .btn-action { flex: 2; }
+.charge-btns .btn-sub { flex: 1; padding: 9px 8px; }
+.charge-history {
+  width: 100%; max-width: 320px; max-height: 110px; overflow-y: auto;
+  font-size: 12px; color: #888; border-top: 1px dashed var(--c-mizu); padding-top: 4px;
+}
+.charge-history div { padding: 1px 0; }
+
+/* ---- LAST CHANCE：PUSH後の煽り ---- */
+.screen.last-hype { position: relative; }
+.screen.last-hype .gasha-button.last { animation: last-shake 0.12s linear infinite; box-shadow: 0 0 30px 10px rgba(185,166,236,0.95), 0 6px 0 var(--c-sword-red); }
+@keyframes last-shake {
+  0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-3px, 1px) rotate(-2deg); }
+  50% { transform: translate(2px, -2px) rotate(1deg); } 75% { transform: translate(3px, 2px) rotate(2deg); } 100% { transform: translate(0, 0) rotate(0); }
+}
+.last-hype-overlay {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 50% 55%, rgba(20,10,50,0) 0%, rgba(20,10,50,0.55) 70%);
+  animation: hype-dark 0.4s ease-out both;
+}
+@keyframes hype-dark { from { opacity: 0; } to { opacity: 1; } }
+.last-hype-overlay .beat {
+  position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%;
+  border: 4px solid rgba(185,166,236,0.95); box-shadow: 0 0 16px rgba(107,79,208,0.9);
+  animation: hype-beat 0.7s ease-out infinite;
+}
+.last-hype-overlay .beat.b2 { animation-delay: 0.23s; }
+.last-hype-overlay .beat.b3 { animation-delay: 0.46s; }
+@keyframes hype-beat { from { transform: scale(0.8); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+.last-hype-text {
+  position: absolute; left: 0; right: 0; bottom: 8%; text-align: center;
+  font-size: 30px; font-weight: 900; letter-spacing: 4px; color: #fff;
+  text-shadow: 0 0 10px var(--c-sword-red), 0 0 20px var(--c-sword-red);
+  animation: hype-text 0.5s ease-in-out infinite alternate;
+}
+@keyframes hype-text { from { transform: scale(1); } to { transform: scale(1.08); } }
+.last-hype-flash { position: fixed; inset: 0; background: #fff; pointer-events: none; z-index: 50; animation: hype-flash 0.7s ease-out forwards; }
+@keyframes hype-flash { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-left-num, .super-banner, .uwanose-lottery, .screen.last-hype .gasha-button.last,
+  .last-hype-overlay .beat, .last-hype-text { animation: none; }
+}

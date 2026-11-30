@@ -3,15 +3,16 @@
 :root {
   --c-black: #1a1a1a;
   --c-white: #ffffff;
-  /* 禁書目録：白ベース＋紺・金・赤 */
-  --c-ruri:  #1f2f6b;   /* メインの紺 */
-  --c-mizu:  #c9a227;   /* アクセントの金 */
-  --c-mizu-dark: #9c7a12;
-  --c-sword-red: #c8102e;
+  /* 禁書目録：青・白・薄紫 */
+  --c-ruri:  #2b56c4;   /* メインの青 */
+  --c-mizu:  #b9a6ec;   /* アクセントの薄紫 */
+  --c-mizu-dark: #7d62cf;
+  --c-sword-red: #6b4fd0; /* 強調の紫（LAST CHANCEなど） */
+  --c-lavender-bg: #f3effe;
 }
 
 body {
-  background: #f5f5f7;
+  background: #f4f2fc;
   color: var(--c-black);
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
   max-width: 390px;
@@ -276,7 +277,7 @@ body {
   font-weight: bold;
   letter-spacing: 2px;
   color: var(--c-sword-red);
-  text-shadow: 0 2px 6px rgba(192,32,60,0.35);
+  text-shadow: 0 2px 6px rgba(107,79,208,0.3);
 }
 
 /* LT(RUSH) */
@@ -317,7 +318,7 @@ body {
   padding: 18px;
   text-align: center;
 }
-.vibun-box.rush-box   { border-color: var(--c-ruri); background: #fff8e1; }
+.vibun-box.rush-box   { border-color: var(--c-ruri); background: var(--c-lavender-bg); }
 
 .bonus-main {
   font-size: 22px;
@@ -517,7 +518,7 @@ body {
   font-weight: bold;
   letter-spacing: 3px;
   color: var(--c-sword-red);
-  text-shadow: 0 2px 8px rgba(192,32,60,0.4);
+  text-shadow: 0 2px 8px rgba(107,79,208,0.35);
 }
 
 .sword-drive-amount { font-size: 34px; font-weight: bold; color: var(--c-ruri); }
@@ -585,7 +586,7 @@ body {
 .hist-col.zugar .hist-block     { background: linear-gradient(180deg, #9db7e8, #4f74c4); }
 .hist-col.charge .hist-block    { background: linear-gradient(180deg, #c7a6ff, #7c4dcc); }
 .hist-col.rush .hist-block      { background: linear-gradient(180deg, #ff7b7b, #d32f2f); }
-.hist-col.big-chain .hist-block { background: linear-gradient(180deg, #ffe27a, #e0a800); box-shadow: 0 0 3px rgba(224,168,0,0.6); }
+.hist-col.big-chain .hist-block { background: linear-gradient(180deg, #cdbdfb, #7d62cf); box-shadow: 0 0 3px rgba(125,98,207,0.6); }
 .hist-col.pending .hist-block   { background: #ddd; }
 .hist-col.now .hist-block       { background: transparent; border: 1px dashed #aaa; }
 .hist-type { margin-top: 4px; font-size: 9px; font-weight: bold; height: 12px; white-space: nowrap; color: #999; }
@@ -620,16 +621,16 @@ body {
 
 .flash-box {
   font-size: 24px; font-weight: bold; letter-spacing: 2px; color: var(--c-ruri);
-  padding: 18px 26px; border-radius: 14px; background: #fff8e1;
+  padding: 18px 26px; border-radius: 14px; background: var(--c-lavender-bg);
   border: 3px solid var(--c-mizu);
   animation: flash-pulse 0.6s ease-in-out 3;
 }
 @keyframes flash-pulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(246,197,0,0); }
-  50% { box-shadow: 0 0 24px rgba(246,197,0,0.9); background: #fff3b0; }
+  0%, 100% { box-shadow: 0 0 0 rgba(167,139,230,0); }
+  50% { box-shadow: 0 0 24px rgba(167,139,230,0.9); background: #e6ddff; }
 }
 .shinraido {
-  font-size: 13px; color: #7a5b00; background: #fff8e1; border: 1px solid var(--c-mizu);
+  font-size: 13px; color: #5a45a8; background: var(--c-lavender-bg); border: 1px solid var(--c-mizu);
   padding: 5px 14px; border-radius: 20px;
 }
 
@@ -639,7 +640,7 @@ body {
 .yodel-label { font-size: 24px; color: var(--c-ruri); text-shadow: 0 2px 0 var(--c-mizu); }
 .koma-label { font-size: 22px; color: var(--c-mizu-dark); }
 .ubaune-title { font-size: 28px; color: #6b2fa0; }
-.final-title { font-size: 32px; color: var(--c-sword-red); text-shadow: 0 2px 6px rgba(179,21,15,0.35); }
+.final-title { font-size: 32px; color: var(--c-sword-red); text-shadow: 0 2px 6px rgba(107,79,208,0.3); }
 .gasha-title { font-size: 18px; color: var(--c-ruri); }
 .gasha-order { font-size: 40px; font-weight: bold; color: var(--c-sword-red); letter-spacing: 6px; }
 
@@ -650,7 +651,7 @@ body {
 /* 押せ：丸い大きなボタン */
 .gasha-button {
   width: 140px; height: 140px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffe066, var(--c-ruri) 75%);
+  background: radial-gradient(circle at 35% 35%, #d9cfff, var(--c-ruri) 75%);
   border: 6px solid var(--c-mizu); color: #fff;
   font-size: 26px; font-weight: bold; letter-spacing: 2px;
   box-shadow: 0 6px 0 var(--c-sword-red), 0 10px 18px rgba(0,0,0,0.25);
@@ -688,7 +689,7 @@ body {
 .blackout.on { opacity: 1; }
 
 /* 出現率の告知（ハマり・コマチャレンジ連続） */
-.rare-note { margin: 4px 0 0; text-align: center; font-size: 12px; font-weight: bold; line-height: 1.6; color: #c9a227; }
+.rare-note { margin: 4px 0 0; text-align: center; font-size: 12px; font-weight: bold; line-height: 1.6; color: var(--c-mizu-dark); }
 
 /* ボーナスの振り分け表示 */
 .share-note { font-size: 13px; color: var(--c-ruri); background: #f1f3f8; border: 1px solid #c8cfdc; border-radius: 8px; padding: 4px 12px; text-align: center; line-height: 1.5; }
@@ -737,7 +738,7 @@ body {
   width: 46px; height: 46px; border-radius: 50%;
   border: 3px solid var(--c-mizu);
   background: radial-gradient(circle at 35% 35%, #c9b6e4, var(--c-ruri));
-  box-shadow: 0 0 8px rgba(95, 143, 122, 0.6);
+  box-shadow: 0 0 8px rgba(125,98,207,0.6);
 }
 .holds.appear .hold { animation: hold-appear 0.3s ease-out both; }
 .holds.appear .hold:nth-child(2) { animation-delay: 0.08s; }
@@ -776,9 +777,9 @@ body {
 .yodel-sub { font-size: 0.55em; margin-left: 2px; }
 
 /* ======== eとある魔術の禁書目録3 ======== */
-.rush-phase.first  { background: #fff4d6; color: #8a6a00; border: 1px solid var(--c-mizu); }
+.rush-phase.first  { background: var(--c-lavender-bg); color: var(--c-mizu-dark); border: 1px solid var(--c-mizu); }
 .rush-phase.second { background: #e6ebfa; color: var(--c-ruri); border: 1px solid #4a63c9; }
-.rush-phase.last   { background: #fde6ea; color: var(--c-sword-red); border: 1px solid var(--c-sword-red); }
+.rush-phase.last   { background: #ece6ff; color: var(--c-sword-red); border: 1px solid var(--c-sword-red); }
 .screen[class*="phase-"] .yodel-label { font-size: 22px; letter-spacing: 1px; line-height: 1.3; }
 .screen[class*="phase-"] .yodel-sub { display: block; font-size: 12px; letter-spacing: 0; text-shadow: none; color: #888; }
 .gasha-button.small-text { font-size: 19px; letter-spacing: 0; line-height: 1.3; }
@@ -809,14 +810,14 @@ body {
 .payout-num.rainbow.payout-up { animation: payout-up 0.9s ease-out, rush-rainbow 3s linear infinite; }
 @keyframes payout-up {
   0%   { transform: translateY(0) scale(1); }
-  30%  { transform: translateY(-14px) scale(1.15); filter: drop-shadow(0 0 10px rgba(255, 214, 90, 0.9)); }
+  30%  { transform: translateY(-14px) scale(1.15); filter: drop-shadow(0 0 10px rgba(185, 166, 236, 0.95)); }
   100% { transform: translateY(0) scale(1); }
 }
 .payout-up-pop {
   position: absolute; right: 10px; top: -4px;
   font-size: 24px; font-weight: 900;
-  color: #e0a800;
-  text-shadow: 0 0 8px rgba(255, 190, 0, 0.8), 0 1px 0 #fff;
+  color: #6b4fd0;
+  text-shadow: 0 0 8px rgba(185, 166, 236, 0.9), 0 1px 0 #fff;
   pointer-events: none;
   animation: payout-up-pop 1.4s ease-out forwards;
 }

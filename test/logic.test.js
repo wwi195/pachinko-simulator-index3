@@ -69,3 +69,16 @@ test('シミュレーションでも継続率が理論値に近い', () => {
   }
   assert.ok(close(cont / N, logic.ltContinueProbability(), 0.015));
 });
+
+test('先ローリングの当選率：大当たり ÷ (大当たり＋外れの先ローリング) が選んだモードの当選率になる', () => {
+  for (const opt of logic.FLASH_OPTIONS) {
+    const p = logic.P_NORMAL_HIT;
+    const conf = p / (p + logic.falseFlashProbability(opt));
+    assert.ok(close(conf, Number(opt) / 100, 1e-12), opt);
+  }
+  assert.deepEqual(logic.FLASH_OPTIONS, ['10', '40', '99']);
+  assert.equal(logic.DEFAULT_FLASH, '40');
+  assert.equal(withMockRandom([0.001], () => logic.spinNormal('40')), 'hit');
+  assert.equal(withMockRandom([0.004], () => logic.spinNormal('40')), 'false_flash');
+  assert.equal(withMockRandom([0.5], () => logic.spinNormal('40')), 'miss');
+});

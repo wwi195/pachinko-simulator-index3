@@ -1,7 +1,7 @@
 'use strict';
 
 // eとある魔術の禁書目録3 シミュレーター（画面と状態遷移）。確率は logic.js。
-// 流れ：通常時 1/348 → 図柄揃い（1500個）→ 50%でLT（ST131回）／50%で通常へ（時短なし）
+// 流れ：通常時 1/348（必ず先ローリング経由）→ 図柄揃い（1500個）→ 50%でLT（ST131回）／50%で通常へ（時短なし）
 // LT：前半 LIMIT BREAK CHANCE 30回（1/99 → 1500個 or 超LIMIT BREAK BONUS 3000個＋上乗せループ）
 //     後半 とある魔術の最強激突 100回（1/128 → 3000個）
 //     最終1回転 LAST CHANCE（1/4 → STリスタート、出玉なし）
@@ -22,6 +22,7 @@ const game = {
   state: 'normal_idle',
   mode: 'normal', // normal / lt
   spinRate: DEFAULT_SPIN_RATE,
+  flash: DEFAULT_FLASH,
   mochiDama: 0,
   toushi: 0,
   totalSpins: 0,   // 通常時（玉を使う回転）
@@ -109,6 +110,11 @@ function handleSpinRateChange(value) {
   render();
 }
 
+function handleFlashChange(value) {
+  game.flash = value;
+  render();
+}
+
 // ---- 球数・投資（等価：1000円=250玉） ----
 
 function consumeSpinCost() {
@@ -146,21 +152,40 @@ function checkEigyoAlert() {
   return false;
 }
 
-// 1回転処理。当たったら true を返す（外れは何も起きず回転数だけ進む）
+// 1回転処理。画面が変わるとき true を返す（外れは何も起きず回転数だけ進む）
+// 大当たりは必ず先ローリングから来る。外れの先ローリングもある
 function runNormalSpin() {
   game.totalSpins++;
   game.normalSpins++;
   game.currentSpins++;
   consumeSpinCost();
-  if (spinNormal() === 'miss') return false;
+  const outcome = spinNormal(game.flash);
+  if (outcome === 'miss') return false;
 
   const interval = game.normalSpins - game.lastHitSpins;
-  game.pending = { interval, toLt: rollLtEntry() };
-  startSession(interval);
-  const actual = award(FIRST_HIT_BALLS);
-  addLog(`${interval}回転で大当たり！ 図柄揃い ＋${actual.toLocaleString()}球`, 'win');
-  setState('zugara_hit');
+  game.pending = outcome === 'hit'
+    ? { isHit: true, interval, toLt: rollLtEntry() }
+    : { isHit: false, interval };
+  addLog(`${interval}回転で先ローリング！`);
+  setState('flash');
   return true;
+}
+
+function handleFlashJudge() {
+  const p = game.pending;
+  if (!p.isHit) {
+    addLog('はずれ');
+    setState('flash_miss');
+    return;
+  }
+  startSession(p.interval);
+  const actual = award(FIRST_HIT_BALLS);
+  addLog(`${p.interval}回転で大当たり！ 図柄揃い ＋${actual.toLocaleString()}球`, 'win');
+  setState('zugara_hit');
+}
+
+function backToNormal() {
+  setState('normal_idle');
 }
 
 function handleStart() {
@@ -383,6 +408,7 @@ function resetGame() {
     state: 'normal_idle',
     mode: 'normal',
     spinRate: DEFAULT_SPIN_RATE,
+    flash: DEFAULT_FLASH,
     mochiDama: 0,
     toushi: 0,
     totalSpins: 0,
@@ -584,6 +610,23 @@ function spinRateOptionsHtml() {
   }).join('');
 }
 
+function flashOptionsHtml() {
+  return FLASH_OPTIONS.map((opt) => {
+    const label = `${FLASH_MODE_NAMES[opt]}（当選率${opt}%）`;
+    return `<option value="${opt}" ${opt === game.flash ? 'selected' : ''}>${label}</option>`;
+  }).join('');
+}
+
+// 先ローリングの表示：モードの色（紫・赤・金）の枠
+const SAKI_CLASSES = { '10': 'purple', '40': 'red', '99': 'gold' };
+function sakiHtml() {
+  return `<div class="roll-box ${SAKI_CLASSES[game.flash]}"><span>先ローリング！</span></div>`;
+}
+
+function flashLabel() {
+  return `${FLASH_MODE_NAMES[game.flash]}（当選率${game.flash}%）`;
+}
+
 // ---- 出現率の表示 ----
 function pctText(prob) {
   const pct = prob * 100;
@@ -745,6 +788,10 @@ function buildScreen(state) {
         <button class="btn-start" onclick="handleStart()">START</button>
         <p class="prob-hint">大当たり確率 1/348（出玉オール1500個・${LT_NAME}突入率 50%）</p>
         <div class="spin-rate-block">
+          <span class="spin-rate-label">先ローリング</span>
+          <select class="spin-rate-select" onchange="handleFlashChange(this.value)">${flashOptionsHtml()}</select>
+        </div>
+        <div class="spin-rate-block">
           <span class="spin-rate-label">1000円あたりの回転数</span>
           <select class="spin-rate-select" onchange="handleSpinRateChange(this.value)">${spinRateOptionsHtml()}</select>
         </div>
@@ -767,6 +814,20 @@ function buildScreen(state) {
         <div class="rush-result-box">
           ${renderRankingList(loadRanking())}
         </div>
+      </div>`;
+
+    case 'flash':
+      return `<div class="screen">
+        <p class="result-sub">${p.interval}回転</p>
+        ${sakiHtml()}
+        <p class="shinraido">${flashLabel()}</p>
+        <button class="btn-action" onclick="handleFlashJudge()">▶ 判定</button>
+      </div>`;
+
+    case 'flash_miss':
+      return `<div class="screen">
+        <p class="result-main lose">はずれ</p>
+        <button class="btn-sub" onclick="backToNormal()" style="margin-top:8px;">続ける</button>
       </div>`;
 
     case 'zugara_hit':

@@ -25,8 +25,28 @@ const P_NORMAL_HIT = 1 / 348;
 const FIRST_HIT_BALLS = 1500;
 const LT_ENTRY = 0.5;
 
-function spinNormal() {
-  return Math.random() < P_NORMAL_HIT ? 'hit' : 'miss';
+// 先ローリング：大当たりは必ず先ローリングから来る。
+// モードで当選率（信頼度）を選べる：紫 10%／赤 40%（初期値）／金 99%
+const FLASH_OPTIONS = ['10', '40', '99'];
+const DEFAULT_FLASH = '40';
+const FLASH_MODE_NAMES = { '10': '紫', '40': '赤', '99': '金' };
+
+function flashConfidence(option) {
+  return Number(option);
+}
+
+// 外れなのに先ローリングが出る確率（大当たり ÷ 先ローリング が当選率になるように）
+function falseFlashProbability(option) {
+  const c = flashConfidence(option);
+  return P_NORMAL_HIT * ((100 - c) / c);
+}
+
+// 通常時1回転：'hit' / 'false_flash' / 'miss'
+function spinNormal(flashOption = DEFAULT_FLASH) {
+  const r = Math.random();
+  if (r < P_NORMAL_HIT) return 'hit';
+  if (r < P_NORMAL_HIT + falseFlashProbability(flashOption)) return 'false_flash';
+  return 'miss';
 }
 
 function rollLtEntry() {
@@ -121,6 +141,11 @@ if (typeof module !== 'undefined' && module.exports) {
     P_NORMAL_HIT,
     FIRST_HIT_BALLS,
     LT_ENTRY,
+    FLASH_OPTIONS,
+    DEFAULT_FLASH,
+    FLASH_MODE_NAMES,
+    flashConfidence,
+    falseFlashProbability,
     spinNormal,
     rollLtEntry,
     LT_FIRST_SPINS,

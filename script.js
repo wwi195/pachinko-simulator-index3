@@ -324,7 +324,7 @@ function handleLastChancePush() {
   screen.classList.add('last-hype');
   const overlay = document.createElement('div');
   overlay.className = 'last-hype-overlay';
-  overlay.innerHTML = '<span class="beat"></span><span class="beat b2"></span><span class="beat b3"></span><p class="last-hype-text">運命の1/4…</p>';
+  overlay.innerHTML = '<span class="beat"></span><span class="beat b2"></span><span class="beat b3"></span>';
   screen.appendChild(overlay);
   setTimeout(() => {
     if (game.state !== 'lt_idle') return;

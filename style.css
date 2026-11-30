@@ -904,3 +904,101 @@ body {
   .st-left-num, .super-banner, .uwanose-lottery, .screen.last-hype .gasha-button.last,
   .last-hype-overlay .beat, .last-hype-text { animation: none; }
 }
+
+/* =====================================================================
+   区間ごとのデザイン
+   LIMIT BREAK CHANCE（前半30回）：短い勝負 → 躍動感（鮮やかな青紫・斜めに走る光・速い動き）
+   とある魔術の最強激突（後半100回）：長い勝負 → しっとり感（夜の藍色・明朝体・ゆっくり漂う光）
+   ===================================================================== */
+.screen.phase-first, .screen.phase-second {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin: -8px -8px; padding: 18px 12px 16px; border-radius: 16px; width: calc(100% + 16px);
+}
+.screen.phase-first::before, .screen.phase-second::before,
+.screen.phase-first::after, .screen.phase-second::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+
+/* ---- LIMIT BREAK CHANCE：躍動感 ---- */
+.screen.phase-first { background: linear-gradient(135deg, #1f4fd8 0%, #5a3fd6 55%, #9b5cf0 100%); color: #fff; }
+.screen.phase-first::before {
+  background: repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,0.14) 34px 38px, transparent 38px 80px);
+  background-size: 200% 100%;
+  animation: lb-speed 0.9s linear infinite;
+}
+.screen.phase-first::after {
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.35), transparent 55%);
+  animation: lb-flare 1.2s ease-in-out infinite alternate;
+}
+@keyframes lb-speed { from { background-position: 0 0; } to { background-position: -160px 0; } }
+@keyframes lb-flare { from { opacity: 0.5; } to { opacity: 1; } }
+.screen.phase-first .yodel-label {
+  font-size: 28px; font-style: italic; font-weight: 900; letter-spacing: 1px; color: #fff;
+  transform: skewX(-8deg);
+  text-shadow: 0 0 10px #7fd0ff, 3px 3px 0 #2a1a8a;
+  animation: lb-title 0.6s ease-in-out infinite alternate;
+}
+@keyframes lb-title { from { text-shadow: 0 0 6px #7fd0ff, 3px 3px 0 #2a1a8a; } to { text-shadow: 0 0 18px #bfe8ff, 3px 3px 0 #2a1a8a; } }
+.screen.phase-first .yodel-sub { color: #d9e6ff; font-style: normal; }
+.screen.phase-first .st-left-label, .screen.phase-first .st-left-unit { color: #d9e6ff; }
+.screen.phase-first .st-left-num { color: #fff; font-style: italic; text-shadow: 0 0 14px #7fd0ff, 3px 3px 0 #2a1a8a; }
+.screen.phase-first .st-left.warn .st-left-num { color: #ffe36b; }
+.screen.phase-first .st-left.danger .st-left-num, .screen.phase-first .st-left.last .st-left-num { color: #ff6b8a; }
+.screen.phase-first .chain-label { color: #fff; }
+.screen.phase-first .rush-sub { color: #d9e6ff; }
+.screen.phase-first .rush-sub span { color: #fff; }
+.screen.phase-first .rush-phase.first { background: #fff; color: #3a2fc0; border: 2px solid #ffe36b; box-shadow: 0 0 10px rgba(255,227,107,0.7); }
+.screen.phase-first .phase-note { color: #eaf0ff; font-weight: bold; }
+.screen.phase-first .prob-hint { color: rgba(255,255,255,0.75); }
+.screen.phase-first .btn-rush-spin { font-weight: 900; border: 2px solid #fff; box-shadow: 0 4px 0 #2a1a8a; }
+.screen.phase-first .btn-rush-spin:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a1a8a; }
+.screen.phase-first .btn-rush-spin.skip { background: linear-gradient(135deg, #ffd23f, #ff8a3d); color: #2a1a8a; border-color: #fff; }
+.screen.phase-first .btn-taiten { color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.5); }
+
+/* ---- とある魔術の最強激突：しっとり感 ---- */
+.screen.phase-second { background: linear-gradient(180deg, #121a3d 0%, #1d2556 55%, #2c2a63 100%); color: #e6e2ff; }
+.screen.phase-second::before {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(185,166,236,0.22), transparent 35%),
+    radial-gradient(circle at 80% 70%, rgba(120,160,255,0.18), transparent 40%);
+  animation: sk-drift 14s ease-in-out infinite alternate;
+}
+.screen.phase-second::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 40% 62%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1px 1px at 88% 44%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 25% 86%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 60% 92%, rgba(255,255,255,0.5), transparent);
+  animation: sk-twinkle 6s ease-in-out infinite alternate;
+}
+@keyframes sk-drift { from { transform: translate(-4%, -2%); } to { transform: translate(4%, 3%); } }
+@keyframes sk-twinkle { from { opacity: 0.35; } to { opacity: 0.9; } }
+.screen.phase-second .yodel-label {
+  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', serif; font-weight: 800;
+  font-size: 26px; letter-spacing: 4px; color: #f3efff;
+  text-shadow: 0 0 14px rgba(185,166,236,0.6);
+  animation: sk-breathe 4s ease-in-out infinite;
+}
+@keyframes sk-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; text-shadow: 0 0 22px rgba(185,166,236,0.9); } }
+.screen.phase-second .yodel-sub { color: #a9a3d6; letter-spacing: 2px; }
+.screen.phase-second .st-left-label, .screen.phase-second .st-left-unit { color: #a9a3d6; font-family: 'Shippori Mincho', serif; }
+.screen.phase-second .st-left-num { color: #f3efff; font-family: 'Shippori Mincho', serif; font-weight: 800; text-shadow: 0 0 18px rgba(185,166,236,0.55); }
+.screen.phase-second .st-left.warn .st-left-num { color: #d8c8ff; }
+.screen.phase-second .st-left.danger .st-left-num, .screen.phase-second .st-left.last .st-left-num { color: #ff8fa8; }
+.screen.phase-second .chain-label { color: #cfc6ff; letter-spacing: 3px; }
+.screen.phase-second .rush-sub { color: #a9a3d6; }
+.screen.phase-second .rush-sub span { color: #f3efff; font-family: 'Shippori Mincho', serif; }
+.screen.phase-second .rush-phase.second { background: transparent; color: #e6e2ff; border: 1px solid rgba(185,166,236,0.6); letter-spacing: 2px; font-weight: 600; }
+.screen.phase-second .phase-note { color: #a9a3d6; letter-spacing: 1px; }
+.screen.phase-second .prob-hint { color: rgba(230,226,255,0.55); }
+.screen.phase-second .btn-rush-spin { background: rgba(255,255,255,0.06); color: #e6e2ff; border: 1px solid rgba(185,166,236,0.55); font-weight: 600; letter-spacing: 1px; }
+.screen.phase-second .btn-rush-spin:active { background: rgba(255,255,255,0.14); }
+.screen.phase-second .btn-rush-spin.skip { background: rgba(185,166,236,0.22); color: #fff; border-color: rgba(185,166,236,0.9); }
+.screen.phase-second .btn-taiten { color: rgba(230,226,255,0.6); border-color: rgba(185,166,236,0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen.phase-first::before, .screen.phase-first::after, .screen.phase-first .yodel-label,
+  .screen.phase-second::before, .screen.phase-second::after, .screen.phase-second .yodel-label { animation: none; }
+}

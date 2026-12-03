@@ -306,8 +306,22 @@ function handleLtSpin10() {
   setState('lt_idle');
 }
 
-// 当たりか、区間の終わりまで一気に回す
+// 高速消化：区間（前半30回／後半100回）の終わりまで、区間まるごとなら3秒の速さで1回ずつ消化
+function handleLtFast() {
+  const phase = ltPhase(ltSpinNo() + 1);
+  const phaseLen = phase === 'first' ? LT_FIRST_SPINS : LT_SECOND_SPINS;
+  runFastSkip({
+    remaining: () => game.stRemaining,
+    stopAt: null, // 区間の切り替わりは runLtSpin が止める
+    spinMs: FAST_SKIP_FULL_MS / phaseLen,
+    spin: () => runLtSpin({ silent: true }),
+    toIdle: () => setState('lt_idle'),
+  });
+}
+
+// スキップ：当たりか、区間の終わりまで一気に回す
 function handleLtSkip() {
+  if (fastSkipping) return;
   for (;;) {
     if (runLtSpin({ silent: true })) return;
   }
@@ -729,7 +743,7 @@ function ltIdleScreen() {
   const urgency = left <= 1 ? 'last' : left <= 10 ? 'danger' : left <= 30 ? 'warn' : '';
   const stBig = `<div class="st-left ${urgency}">
       <span class="st-left-label">ST残り</span>
-      <span class="st-left-num">${left}</span>
+      <span class="st-left-num" id="st-remaining-num">${left}</span>
       <span class="st-left-unit">回</span>
     </div>`;
   const head = `${stBig}
@@ -755,10 +769,11 @@ function ltIdleScreen() {
     ${head}
     <p class="rush-phase ${phase}">${isFirst ? '前半' : '後半'} 残り${phaseLeft}回（${isFirst ? '1/99' : '1/128'}）</p>
     <p class="phase-note">${isFirst ? '当たれば50%で超LIMIT BREAK BONUS（3000個＋上乗せループ）' : '当たりは出玉オール3000個'}</p>
-    <div class="rush-spin-btns">
+    <div class="rush-spin-btns grid4">
       <button class="btn-rush-spin" onclick="handleLtSpin()">1回転</button>
+      <button class="btn-rush-spin skip" onclick="handleLtFast()">高速消化</button>
       <button class="btn-rush-spin" onclick="handleLtSpin10()">10回転</button>
-      <button class="btn-rush-spin skip" onclick="handleLtSkip()">${isFirst ? '前半' : '後半'}の最後まで</button>
+      <button class="btn-rush-spin skip" onclick="handleLtSkip()">スキップ</button>
     </div>
     ${foot}
   </div>`;
@@ -1072,3 +1087,34 @@ function renderLog() {
 }
 
 render();
+
+// ---- 高速消化：1回ずつ自動で高速消化（STの最初から残り10回までがちょうど3秒の速さ）----
+// 残り回数は1回ずつ減っていく見た目。途中で当たれば当たり画面へ
+const FAST_SKIP_STOP_AT = 10;
+const FAST_SKIP_FULL_MS = 3000;
+let fastSkipping = false;
+// o = { remaining: () => 残り回数, stMax: ST回数, spin: () => 画面が変わったら true, toIdle: () => void,
+//       stopAt: 止める残り回数（null なら止めない。既定 10）, spinMs: 1回あたりのミリ秒（省略時は stMax から計算） }
+function runFastSkip(o) {
+  const stopAt = o.stopAt === undefined ? FAST_SKIP_STOP_AT : o.stopAt;
+  if (fastSkipping || (stopAt !== null && o.remaining() <= stopAt)) return;
+  fastSkipping = true;
+  const spinMs = o.spinMs || FAST_SKIP_FULL_MS / (o.stMax - (stopAt || 0));
+  const screen = document.querySelector('#main-screen .screen');
+  if (screen) screen.classList.add('fast-skipping');
+  document.querySelectorAll('#main-screen button').forEach((b) => { b.disabled = true; });
+  const numEl = document.getElementById('st-remaining-num');
+  const start = performance.now();
+  let done = 0;
+  const tick = (now) => {
+    const due = Math.floor((now - start) / spinMs) + 1;
+    while (done < due) {
+      done++;
+      if (o.spin()) { fastSkipping = false; return; }
+      if (numEl) numEl.textContent = o.remaining();
+      if (stopAt !== null && o.remaining() <= stopAt) { fastSkipping = false; o.toIdle(); return; }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
